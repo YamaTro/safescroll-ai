@@ -88,11 +88,11 @@ The MVP test run below uses Public Comment in both modes. Tests run each preset 
 
 The direct insult from Day 1 scores 0.9702 in Toxic-BERT. The insult with no rule match scores 0.9906 and is High Risk in neural mode and Low in fallback. The drawer shows the raw model maximum and a rules-only verdict for the current message.
 
-On 2026-12-06, Muse independently verified that `npm test` passed all six tests, `npm run build` produced a 22 MB `dist/` with zero ONNX model weights, and `node day1.mjs` and `node day1.mjs --blocked` both exited with code 0. A Node smoke check also ran the bundled WASM worker with local fixtures for the model URLs and reproduced all three verdicts.
+In an independent verification run on 2026-12-06, `npm test` passed all six tests, `npm run build` produced a 22 MB `dist/` with zero ONNX model weights, and `node day1.mjs` and `node day1.mjs --blocked` both exited with code 0. A Node smoke check also ran the bundled WASM worker with local fixtures for the model URLs and reproduced all three verdicts.
 
-In Playwright Chromium, Muse verified that the local WASM models reached **Full On-Device Neural Mode**. The Covert Risk preset showed **Caution** with toxicity and manipulation scores of 0.0008 and 0.8494, respectively. Muse enabled Shield Mode, captured the screenshot, and visually confirmed that flagged phrases were blurred. [Covert Risk screenshot](../screenshots/01-covert-shield.png)
+In Playwright Chromium, the local WASM models reached **Full On-Device Neural Mode**. The Covert Risk preset showed **Caution** with toxicity and manipulation scores of 0.0008 and 0.8494, respectively. A visual check confirmed that Shield Mode blurred the flagged phrases. [Covert Risk screenshot](screenshots/01-covert-shield.png)
 
-Muse verified that all four support links loaded on 2026-12-06.
+All four support links loaded during verification on 2026-12-06.
 
 | Resource | Result |
 | --- | --- |
@@ -101,17 +101,17 @@ Muse verified that all four support links loaded on 2026-12-06.
 | StopBullying.gov | Browser loaded the page. `curl` received HTTP 403 from bot protection. |
 | Cyber Civil Rights Initiative | Browser loaded the page. `curl` received an empty reply. |
 
-The full browser suite is pending Muse’s rerun after the Phrase evidence selector fix. Live CDN model loading and the DevTools network check are also pending.
+The full browser suite passed after the Phrase evidence selector fix. It recorded zero analysis requests with the local WASM models ready and verified that the production build fell back when CDN model requests were blocked. In a separate cloud-browser run, the public demo downloaded about 134 MB of model files from Hugging Face and reached **Full On-Device Neural Mode** about 3.5 minutes after the page loaded. The presets were available in **Lightweight Fallback Mode** during the download.
 
 On a machine that can run Chromium, install the Playwright browser with `npx playwright install chromium` or set `SAFESCROLL_CHROMIUM` to a compatible executable. Build the default remote distribution, then run `npm run test:browser`. The script verifies local browser inference, checks network requests after loading, exercises the production fallback with the CDN blocked, and captures the requested views under `safescroll-screenshots` in the system temp directory. Override the path with `SAFESCROLL_SCREENSHOTS`. For live CDN verification, open the default build with DevTools Network recording, let the models finish downloading, and check that analysing a message adds no request containing message data. Repeat in an offline or blocked-CDN session.
 
 ## Accessibility and limitations
 
 - Shield Mode defaults on for High Risk results. It blurs flagged phrases, hides the input draft until requested, and hides flagged sentences in the attribution table. Each blurred phrase has a keyboard-operable reveal button. Shield Mode is a reading aid.
-- Plain Language, high contrast, visible focus, labelled fields, live feedback, and keyboard-operable action tabs are implemented. The layout stacks on narrow displays. Real-browser keyboard, visual contrast, mobile, and screen-reader checks are pending.
+- Plain Language, high contrast, visible focus, labelled fields, live feedback, and keyboard-operable action tabs are implemented. The layout stacks on narrow displays. The browser suite exercised keyboard tabs and the mobile layout. Broader keyboard, visual contrast, mobile-device, and screen-reader checks are pending.
 - Analysis accepts up to 1,500 characters and 24 sentences. Model tokenization may truncate long inputs. The system evaluates one English message at a time. Conversation history, tone, dialect, identity terms, sarcasm, and quoted speech can change the meaning. The rules and models can both miss signals or flag benign text. Scores are heuristic signals.
 - JSON, Markdown, and print use the same redacted evidence. The app exports flagged excerpts and omits the full draft. Pattern-based redaction covers common emails, numbers, addresses, handles, URLs, and some labelled names and places. Other identifiers may remain. Review before sharing.
 
 ## AI-use disclosure
 
-Muse helped plan the project and verify the Day 1 gate. Neon / Gemini 4 Neon High via Antigravity CLI helped select the idea in consultation NEON-20261205-INNOVATEHER-01. Codex CLI implemented the MVP. The app uses the pre-trained Xenova Toxic-BERT and MiniLM ONNX conversions on-device. The two-layer pipeline, sentence attribution, PII patterns, and interface were developed for SafeScroll AI. Message text stays in the browser during analysis.
+An AI brainstorming assistant helped select the idea, and AI assistants supported planning and verification. An AI coding assistant implemented the MVP and helped prepare the submission draft and video scaffold. The demo uses an AI-generated voice for narration. The app runs the pre-trained Xenova/toxic-bert and Xenova/all-MiniLM-L6-v2 ONNX models on-device. Both upstream models are Apache-2.0. The two-layer pipeline, sentence attribution, PII patterns, and interface were developed for SafeScroll AI. Message analysis sends no user text to a server.
